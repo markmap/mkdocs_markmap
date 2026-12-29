@@ -99,11 +99,17 @@ class MarkmapExtension(Extension):
                 log.debug(f"superfences detected by markmap")
                 try:
                     from pymdownx.superfences import default_validator, fence_code_format, _formatter, _validator
-                    extension.extend_super_fences(
-                        "markmap",
-                        partial(_formatter, class_name="language-markmap", _fmt=fence_code_format),
-                        partial(_validator, validator=default_validator)
-                    )
+                    formatter = partial(_formatter, class_name="language-markmap", _fmt=fence_code_format)
+                    validator = partial(_validator, validator=default_validator)
+                    try:
+                        # pymdown-extensions 12.1+ requires a fourth "reset" argument (#76)
+                        from pymdownx.superfences import _reset, default_reset
+                    except ImportError:
+                        extension.extend_super_fences("markmap", formatter, validator)
+                    else:
+                        extension.extend_super_fences(
+                            "markmap", formatter, validator, partial(_reset, _reset=default_reset)
+                        )
                     break
 
                 except ImportError as e:
